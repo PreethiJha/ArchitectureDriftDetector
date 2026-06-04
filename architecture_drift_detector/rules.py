@@ -1,3 +1,5 @@
+"""Rule engine for detecting architecture drift from runtime dependencies."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,6 +16,8 @@ from .models import (
 
 @dataclass(slots=True)
 class RuleContext:
+    """Convenience wrapper around the contract and runtime inputs."""
+
     architecture: ArchitectureContract
     runtime: RuntimeDependencyFile
 
@@ -40,6 +44,8 @@ class RuleContext:
 
 
 class BaseRule:
+    """Base class for all rule implementations."""
+
     name = "base"
 
     def evaluate(self, context: RuleContext) -> list[ViolationCandidate | MissingDependency]:
@@ -47,6 +53,8 @@ class BaseRule:
 
 
 class CrossServiceDatabaseAccessRule(BaseRule):
+    """Flag database access that bypasses service ownership boundaries."""
+
     name = "cross_service_database_access"
 
     def evaluate(self, context: RuleContext) -> list[ViolationCandidate]:
@@ -91,6 +99,8 @@ class CrossServiceDatabaseAccessRule(BaseRule):
 
 
 class ForbiddenDependencyRule(BaseRule):
+    """Flag dependencies that are explicitly forbidden in the contract."""
+
     name = "forbidden_dependency"
 
     def evaluate(self, context: RuleContext) -> list[ViolationCandidate]:
@@ -126,6 +136,8 @@ class ForbiddenDependencyRule(BaseRule):
 
 
 class TierViolationRule(BaseRule):
+    """Flag lower-tier services calling higher-tier services."""
+
     name = "tier_violation"
 
     def evaluate(self, context: RuleContext) -> list[ViolationCandidate]:
@@ -160,6 +172,8 @@ class TierViolationRule(BaseRule):
 
 
 class UnexpectedDependencyRule(BaseRule):
+    """Flag observed dependencies not declared as allowed in the contract."""
+
     name = "unexpected_dependency"
 
     def evaluate(self, context: RuleContext) -> list[ViolationCandidate]:
@@ -194,6 +208,8 @@ class UnexpectedDependencyRule(BaseRule):
 
 
 class MissingObservedDependencyRule(BaseRule):
+    """Flag allowed dependencies that were absent from the runtime sample."""
+
     name = "missing_observed_dependency"
 
     def evaluate(self, context: RuleContext) -> list[MissingDependency]:
@@ -232,6 +248,8 @@ DEFAULT_RULES: tuple[BaseRule, ...] = (
 
 
 def run_rules(context: RuleContext) -> tuple[list[ViolationCandidate], list[MissingDependency]]:
+    """Execute all default rules and split violation candidates from misses."""
+
     violation_candidates: list[ViolationCandidate] = []
     missing_dependencies: list[MissingDependency] = []
     for rule in DEFAULT_RULES:

@@ -30,8 +30,17 @@ architecture-drift-detector scan \
 
 - `architecture_drift_detector/` - CLI, models, rules, scoring, reporting, and graph generation.
 - `examples/` - Sample contract and runtime dependency inputs.
+- `docs/` - Design notes, rule engine details, CI guidance, and roadmap.
 - `reports/` - Generated output artifacts.
 - `tests/` - Parser, rule, scorer, detector, and CLI tests.
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md)
+- [`docs/rule-engine.md`](docs/rule-engine.md)
+- [`docs/risk-scoring.md`](docs/risk-scoring.md)
+- [`docs/ci-integration.md`](docs/ci-integration.md)
+- [`docs/future-roadmap.md`](docs/future-roadmap.md)
 
 ## Exit codes
 
@@ -39,4 +48,3 @@ architecture-drift-detector scan \
 - `1` - Violations at or above the fail threshold.
 - `2` - Invalid input.
 - `3` - Runtime error.
-

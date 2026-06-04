@@ -1,3 +1,5 @@
+"""Formatting helpers for terminal, Markdown, and JSON reports."""
+
 from __future__ import annotations
 
 import json
@@ -78,10 +80,14 @@ No violations found.
 
 
 class Reporter:
+    """Render a scan result into the supported output formats."""
+
     def __init__(self, console: Console | None = None) -> None:
         self.console = console or Console()
 
     def print_terminal_report(self, result: ScanResult) -> None:
+        """Print a concise human-readable summary to the terminal."""
+
         self.console.print("[bold]Architecture Drift Detector[/bold]")
         self.console.print(f"System: {result.system_name}")
         self.console.print(f"Observed Dependencies: {result.summary.total_observed_dependencies}")
@@ -111,12 +117,17 @@ class Reporter:
                 self.console.print(f"- {missing.source} -> {missing.target} ({missing.severity}, {missing.risk_score})")
 
     def markdown(self, result: ScanResult) -> str:
+        """Render the full report as Markdown."""
+
         return MARKDOWN_TEMPLATE.render(result=result)
 
     def json(self, result: ScanResult) -> str:
+        """Render the full report as formatted JSON."""
+
         return json.dumps(result.model_dump(mode="json"), indent=2, sort_keys=True)
 
     def write_output(self, path: Path, content: str) -> None:
+        """Create parent directories and write an output artifact."""
+
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-

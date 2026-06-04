@@ -1,3 +1,5 @@
+"""Risk scoring for rule candidates."""
+
 from __future__ import annotations
 
 from .models import (
@@ -21,6 +23,8 @@ BASE_SCORES: dict[str, int] = {
 
 
 class RiskScorer:
+    """Convert rule candidates into final scored violations."""
+
     def score_violation(
         self,
         candidate: ViolationCandidate,
@@ -35,6 +39,7 @@ class RiskScorer:
         if target_database is not None:
             target_database_owner = architecture.services.get(target_database.owner_service)
 
+        # Service criticality and sensitive data ownership both increase risk.
         if source_service and source_service.tier == "critical":
             score += 10
         if target_service and target_service.tier == "critical":
@@ -46,6 +51,7 @@ class RiskScorer:
 
         for dependency in runtime.dependencies:
             if dependency.source == candidate.source and dependency.target == candidate.target:
+                # High volume or slow dependencies deserve slightly higher scrutiny.
                 if dependency.p95_latency_ms > 250:
                     score += 5
                 if dependency.calls > 10_000:
@@ -74,6 +80,8 @@ class RiskScorer:
         score = candidate.risk_score
         source_service = architecture.services.get(candidate.source)
         target_service = architecture.services.get(candidate.target)
+        # Missing dependencies are low-risk by default, with a small boost
+        # when either side is a critical service.
         if source_service and source_service.tier == "critical":
             score += 10
         if target_service and target_service.tier == "critical":
@@ -91,4 +99,6 @@ class RiskScorer:
 
     @staticmethod
     def _make_id(source: str, target: str, violation_type: str) -> str:
+        """Create a stable identifier for a violation."""
+
         return f"{violation_type}:{source}->{target}"

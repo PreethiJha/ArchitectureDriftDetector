@@ -1,3 +1,5 @@
+"""High-level orchestration for parsing, rule evaluation, and scoring."""
+
 from __future__ import annotations
 
 from .graph import generate_mermaid_graph
@@ -15,6 +17,8 @@ from .scorer import RiskScorer
 
 
 class DriftDetector:
+    """Run a complete drift scan from inputs to final report data."""
+
     def __init__(self) -> None:
         self.scorer = RiskScorer()
 
@@ -24,6 +28,8 @@ class DriftDetector:
         runtime: RuntimeDependencyFile,
         include_missing: bool = False,
     ) -> ScanResult:
+        """Execute the full detection pipeline."""
+
         context = RuleContext(architecture=architecture, runtime=runtime)
         candidates, missing_candidates = run_rules(context)
         deduped_candidates = self._dedupe_candidates(candidates)
@@ -61,10 +67,13 @@ class DriftDetector:
 
     @staticmethod
     def _dedupe_candidates(candidates: list[ViolationCandidate]) -> list[ViolationCandidate]:
+        """Keep only the highest-risk finding for each source/target pair."""
+
         by_pair: dict[tuple[str, str], ViolationCandidate] = {}
         for candidate in candidates:
             key = (candidate.source, candidate.target)
             existing = by_pair.get(key)
             if existing is None or candidate.base_score > existing.base_score:
+                # Prefer the stronger finding so the report stays focused.
                 by_pair[key] = candidate
         return list(by_pair.values())

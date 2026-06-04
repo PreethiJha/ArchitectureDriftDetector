@@ -1,3 +1,5 @@
+"""Pydantic models used across parsing, detection, scoring, and reporting."""
+
 from __future__ import annotations
 
 from collections import Counter
@@ -15,6 +17,8 @@ SEVERITY_ORDER: dict[str, int] = {"low": 1, "medium": 2, "high": 3, "critical": 
 
 
 class SystemInfo(BaseModel):
+    """Metadata describing the system under analysis."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str
@@ -23,6 +27,8 @@ class SystemInfo(BaseModel):
 
 
 class ServiceConfig(BaseModel):
+    """Contract definition for a single service boundary."""
+
     model_config = ConfigDict(extra="forbid")
 
     owner: str
@@ -43,6 +49,8 @@ class ServiceConfig(BaseModel):
 
 
 class DatabaseConfig(BaseModel):
+    """Ownership and classification metadata for a database."""
+
     model_config = ConfigDict(extra="forbid")
 
     owner_service: str
@@ -50,6 +58,8 @@ class DatabaseConfig(BaseModel):
 
 
 class GlobalRules(BaseModel):
+    """Global governance switches that enable or disable rule families."""
+
     model_config = ConfigDict(extra="forbid")
 
     no_cross_service_database_access: bool = True
@@ -58,6 +68,8 @@ class GlobalRules(BaseModel):
 
 
 class ArchitectureContract(BaseModel):
+    """Top-level architecture contract loaded from YAML."""
+
     model_config = ConfigDict(extra="forbid")
 
     system: SystemInfo
@@ -80,6 +92,8 @@ class ArchitectureContract(BaseModel):
 
 
 class RuntimeDependency(BaseModel):
+    """A single observed dependency edge extracted from runtime data."""
+
     model_config = ConfigDict(extra="forbid")
 
     source: str
@@ -106,6 +120,8 @@ class RuntimeDependency(BaseModel):
 
 
 class RuntimeDependencyFile(BaseModel):
+    """Container for the runtime dependency export."""
+
     model_config = ConfigDict(extra="forbid")
 
     generated_at: str
@@ -115,6 +131,8 @@ class RuntimeDependencyFile(BaseModel):
 
 
 class ViolationCandidate(BaseModel):
+    """Intermediate rule finding that still needs risk scoring."""
+
     model_config = ConfigDict(extra="forbid")
 
     violation_type: str
@@ -128,6 +146,8 @@ class ViolationCandidate(BaseModel):
 
 
 class Violation(BaseModel):
+    """Final scored violation emitted by the detector."""
+
     model_config = ConfigDict(extra="forbid")
 
     id: str
@@ -142,6 +162,8 @@ class Violation(BaseModel):
 
 
 class MissingDependency(BaseModel):
+    """A declared dependency that was not observed in the runtime sample."""
+
     model_config = ConfigDict(extra="forbid")
 
     source: str
@@ -154,6 +176,8 @@ class MissingDependency(BaseModel):
 
 
 class ScanSummary(BaseModel):
+    """High-level counts and risk summary for the scan."""
+
     model_config = ConfigDict(extra="forbid")
 
     total_observed_dependencies: int
@@ -164,6 +188,8 @@ class ScanSummary(BaseModel):
 
 
 class ScanResult(BaseModel):
+    """Full scan result returned by the detector and reporters."""
+
     model_config = ConfigDict(extra="forbid")
 
     system_name: str
@@ -176,6 +202,8 @@ class ScanResult(BaseModel):
 
 
 def severity_from_score(score: int) -> Severity:
+    """Convert a numeric risk score into a severity band."""
+
     if score >= 80:
         return "critical"
     if score >= 50:
@@ -186,12 +214,20 @@ def severity_from_score(score: int) -> Severity:
 
 
 def highest_severity(values: list[Severity]) -> Severity:
+    """Return the highest severity in a list, defaulting to low."""
+
     if not values:
         return "low"
     return max(values, key=lambda severity: SEVERITY_ORDER[severity])
 
 
 def count_severities(violations: list[Violation], missing_dependencies: list[MissingDependency]) -> dict[Severity, int]:
+    """Count severities for the summary table.
+
+    Missing dependencies are tracked separately in the current MVP, so only
+    violations contribute to the severity histogram.
+    """
+
     counts = Counter({"low": 0, "medium": 0, "high": 0, "critical": 0})
     for violation in violations:
         counts[violation.severity] += 1

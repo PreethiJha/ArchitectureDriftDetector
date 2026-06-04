@@ -1,3 +1,5 @@
+"""Typer-based CLI for running architecture drift scans."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -17,6 +19,8 @@ _SEVERITY_ORDER = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
 def _ensure_parent(path: str | Path | None) -> Path | None:
+    """Create parent directories for an output path if needed."""
+
     if path is None:
         return None
     resolved = Path(path)
@@ -40,6 +44,8 @@ def scan(
     include_missing: bool = typer.Option(False, help="Include missing observed dependencies in the report."),
     verbose: bool = typer.Option(False, help="Print detailed output."),
 ) -> None:
+    """Run a drift scan and write requested artifacts."""
+
     console = Console()
     reporter = Reporter(console=console)
     detector = DriftDetector()
@@ -83,6 +89,7 @@ def scan(
         console.print("[red]Invalid input:[/red] --fail-on must be one of: low, medium, high, critical")
         raise typer.Exit(code=2)
 
+    # CI should fail as soon as any violation meets the requested threshold.
     highest = max((_SEVERITY_ORDER[violation.severity] for violation in result.violations), default=0)
     if highest >= threshold:
         raise typer.Exit(code=1)
@@ -90,4 +97,6 @@ def scan(
 
 
 def main() -> None:
+    """Console entrypoint used by `python -m architecture_drift_detector`."""
+
     app()
