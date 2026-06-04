@@ -1,0 +1,33 @@
+name: Architecture Drift Check
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - "architecture_drift_detector/**"
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -e .
+
+      - name: Run architecture drift detector
+        run: |
+          architecture-drift-detector scan \
+            --contract examples/architecture.yaml \
+            --runtime examples/runtime_dependencies.json \
+            --output reports/drift-report.md \
+            --json-output reports/drift-report.json \
+            --graph-output reports/dependency-graph.mmd \
+            --fail-on high
+

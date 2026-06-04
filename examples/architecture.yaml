@@ -1,0 +1,92 @@
+system:
+  name: commerce-platform
+  version: "1.0"
+  owner: platform-architecture
+
+services:
+  checkout-service:
+    owner: checkout-team
+    tier: critical
+    domain: commerce
+    owns_databases:
+      - checkout-db
+    allowed_dependencies:
+      - order-service
+      - payment-service
+      - customer-service
+    forbidden_dependencies:
+      - inventory-db
+      - payment-db
+
+  order-service:
+    owner: order-team
+    tier: critical
+    domain: commerce
+    owns_databases:
+      - orders-db
+    allowed_dependencies:
+      - inventory-service
+      - notification-service
+    forbidden_dependencies:
+      - payment-db
+
+  payment-service:
+    owner: payments-team
+    tier: critical
+    domain: payments
+    owns_databases:
+      - payment-db
+    allowed_dependencies:
+      - fraud-service
+    forbidden_dependencies: []
+
+  inventory-service:
+    owner: inventory-team
+    tier: high
+    domain: supply-chain
+    owns_databases:
+      - inventory-db
+    allowed_dependencies: []
+    forbidden_dependencies:
+      - payment-service
+      - payment-db
+
+  recommendation-service:
+    owner: personalization-team
+    tier: medium
+    domain: personalization
+    owns_databases:
+      - recommendation-db
+    allowed_dependencies:
+      - customer-service
+      - catalog-service
+    forbidden_dependencies:
+      - orders-db
+      - payment-db
+
+databases:
+  checkout-db:
+    owner_service: checkout-service
+    classification: internal
+
+  orders-db:
+    owner_service: order-service
+    classification: confidential
+
+  payment-db:
+    owner_service: payment-service
+    classification: restricted
+
+  inventory-db:
+    owner_service: inventory-service
+    classification: internal
+
+  recommendation-db:
+    owner_service: recommendation-service
+    classification: internal
+
+global_rules:
+  no_cross_service_database_access: true
+  critical_services_require_explicit_dependencies: true
+  lower_tier_cannot_call_higher_tier_without_exception: true
+

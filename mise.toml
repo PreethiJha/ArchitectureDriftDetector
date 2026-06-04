@@ -1,0 +1,22 @@
+[env]
+PYTHONUNBUFFERED = "1"
+
+[tasks.install]
+description = "Install the project in editable mode."
+run = "python3 -m pip install -e .[dev]"
+
+[tasks.test]
+description = "Run the test suite."
+run = "python3 -m pytest -q"
+
+[tasks.scan]
+description = "Run the sample architecture drift scan."
+run = "python3 -m architecture_drift_detector scan --contract examples/architecture.yaml --runtime examples/runtime_dependencies.json --fail-on high"
+
+[tasks.lint]
+description = "Run a lightweight sanity check for Python files."
+run = "python3 -m ruff check architecture_drift_detector tests"
+
+[tasks.check]
+description = "Run test and scan checks."
+depends = ["test", "scan"]

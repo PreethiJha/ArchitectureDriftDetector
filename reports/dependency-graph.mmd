@@ -1,0 +1,6 @@
+graph TD
+  checkout-service --> order-service
+  checkout-service --> payment-service
+  checkout-service -. violation .-> inventory-db
+  recommendation-service -. violation .-> orders-db
+  inventory-service -. violation .-> payment-service

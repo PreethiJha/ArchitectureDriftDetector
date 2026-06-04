@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-06-04T12:00:00Z",
+  "source": "mock-observability-export",
+  "window": "24h",
+  "dependencies": [
+    {
+      "source": "checkout-service",
+      "target": "order-service",
+      "type": "http",
+      "protocol": "REST",
+      "calls": 12000,
+      "p95_latency_ms": 85
+    },
+    {
+      "source": "checkout-service",
+      "target": "payment-service",
+      "type": "http",
+      "protocol": "REST",
+      "calls": 8500,
+      "p95_latency_ms": 140
+    },
+    {
+      "source": "checkout-service",
+      "target": "inventory-db",
+      "type": "database",
+      "protocol": "postgres",
+      "calls": 3000,
+      "p95_latency_ms": 65
+    },
+    {
+      "source": "recommendation-service",
+      "target": "orders-db",
+      "type": "database",
+      "protocol": "postgres",
+      "calls": 1800,
+      "p95_latency_ms": 220
+    },
+    {
+      "source": "inventory-service",
+      "target": "payment-service",
+      "type": "http",
+      "protocol": "REST",
+      "calls": 90,
+      "p95_latency_ms": 300
+    }
+  ]
+}
+

@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-06-04T12:00:00Z",
+  "graph": "graph TD\n  checkout-service --> order-service\n  checkout-service --> payment-service\n  checkout-service -. violation .-> inventory-db\n  recommendation-service -. violation .-> orders-db\n  inventory-service -. violation .-> payment-service",
+  "missing_dependencies": [],
+  "runtime_window": "24h",
+  "summary": {
+    "highest_risk": "critical",
+    "severity_counts": {
+      "critical": 3,
+      "high": 0,
+      "low": 0,
+      "medium": 0
+    },
+    "total_missing_dependencies": 6,
+    "total_observed_dependencies": 5,
+    "total_violations": 3
+  },
+  "system_name": "commerce-platform",
+  "violations": [
+    {
+      "evidence": {
+        "classification": "internal",
+        "database_owner": "inventory-service",
+        "dependency_type": "database"
+      },
+      "id": "cross_service_database_access:checkout-service->inventory-db",
+      "reason": "checkout-service directly accesses inventory-db, which is owned by inventory-service.",
+      "recommendation": "Route inventory-db access through inventory-service or expose an approved data product.",
+      "risk_score": 90,
+      "severity": "critical",
+      "source": "checkout-service",
+      "target": "inventory-db",
+      "type": "cross_service_database_access"
+    },
+    {
+      "evidence": {
+        "classification": "confidential",
+        "database_owner": "order-service",
+        "dependency_type": "database"
+      },
+      "id": "restricted_data_boundary_violation:recommendation-service->orders-db",
+      "reason": "recommendation-service directly accesses restricted data in orders-db.",
+      "recommendation": "Expose approved customer or business aggregates through a governed data product.",
+      "risk_score": 100,
+      "severity": "critical",
+      "source": "recommendation-service",
+      "target": "orders-db",
+      "type": "restricted_data_boundary_violation"
+    },
+    {
+      "evidence": {
+        "dependency_type": "http",
+        "forbidden_dependencies": [
+          "payment-service",
+          "payment-db"
+        ]
+      },
+      "id": "forbidden_dependency:inventory-service->payment-service",
+      "reason": "inventory-service is explicitly forbidden from calling payment-service.",
+      "recommendation": "Move the dependency behind an approved orchestration or gateway boundary.",
+      "risk_score": 85,
+      "severity": "critical",
+      "source": "inventory-service",
+      "target": "payment-service",
+      "type": "forbidden_dependency"
+    }
+  ]
+}
